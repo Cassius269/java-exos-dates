@@ -1,54 +1,69 @@
 package com.fahami.cda;
 
-import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
-import java.time.DateTimeException;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.UnsupportedTemporalTypeException;
+
 public class Main {
     public static void main(String[] args) {
-/*
- * Exercice 1 – Découverte et opérations de base sur les dates (niveau simple)
-Objectif : Comprendre les classes stanard des dates.
-Énoncé :
-    Utilise la classe java.util.Date et affiche la date du jour.
-    Crée deux objets Date différents puis vérifie lequel est le plus récent.
-    Affiche la date au format timestamp (nombre de millisecondes depuis le 1er janvier 1970).
-    Transforme la date du jour en une chaîne de caractères formatée avec jour/mois/année.
- */
-   
-    
-    try {
-        // Afficher la date du jour
-        Date today = new Date(); // API dépréciée depuis Java8+
-        // IO.println(today);
-        
-        SimpleDateFormat format = new SimpleDateFormat("'Le' dd MMMM yyyy 'à' HH:mm:ss Z");
-        IO.println(format.format(today));
+        /*
+         * Exercice 2 – Utilisation de l’API Date & Time Java 8 (niveau intermédiaire)
+            Objectif : Manipuler les classes modernes des dates/temps (LocalDate, LocalDateTime, ZoneId, Instant).
+            Énoncé :
+                Affiche la date actuelle avec LocalDate.
+                Ajoute 10 jours à la date courante. Affiche la nouvelle date.
+                Affiche l’heure actuelle avec LocalDateTime.
+                Crée une date d’anniversaire (au choix) et calcule le nombre de jours qu’il reste avant cette date.
+                Affiche la date et l’heure selon le fuseau horaire de Paris (ZoneId.of("Europe/Paris")).
+         */
 
-        // Vérifier la date la plus récente (usage moderne avec le package java.time.*)
-        LocalDateTime date1 = LocalDateTime.of(2025, 10, 03, 10,00,15);
-            LocalDateTime date2 = LocalDateTime.of(2025, 05, 06, 14,00,15);
+         try {
+            // Déclaration des variables de date
+            LocalDate today = LocalDate.now(); // date du jour
+            LocalDate inTenDays = today.plusDays(10l);
+            LocalDateTime thisMoment = LocalDateTime.now();
+            LocalDate birthDate = LocalDate.of(1991, 11, 13);
             
+            // Déclaration des variables de configuration du fuseau horaire de Paris
+            ZoneId zoneParis = ZoneId.of("Europe/Paris");
+            ZonedDateTime zonedDateTimeParis = ZonedDateTime.of(thisMoment, zoneParis);
+
+            // Création des formatteur pour l'affichage des dates
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            Timestamp timestamp = Timestamp.valueOf(date1);
+            DateTimeFormatter formatterMoment = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
-            if(date2.isBefore(date1)){
-                IO.println("Le " + formatter.format(date2) + " est avant le " + formatter.format(date1));
-                IO.println("TimeStamp Unix depuis 1970 du " + formatter.format(date2) + ": " + timestamp.getTime());     
-            }else {
-                IO.println("Le " + formatter.format(date2) + " est après le " + formatter.format(date1));
-                IO.println("TimeStamp Unix depuis 1970 du " + formatter.format(date1) + ": " + timestamp.getTime());     
-            };
+            IO.println("Date de départ : " + formatter.format(today)); // affichage stringifié utilisant la méthode native toString()
+            IO.println("Date formatée après ajout de 10 jours : " + formatter.format(inTenDays));
+            IO.println("Date et heure de ce moment : " + formatterMoment.format(thisMoment));
 
-        
-    }catch(DateTimeException e){
-        // e.printStackTrace();
-        IO.println("Erreur de parsing de la date: " + e.getMessage());
+            IO.println("Nombre de jour(s) restant(s) pour fêter l'anniversaire : " +getRemainingDaysAnniversary(birthDate) + " jour(s)");
+         }catch (UnsupportedTemporalTypeException e){
+            // e.printStackTrace(); // afficher dans la stack trace
+            IO.println("Erreur : " + e.getMessage());
+         }
     }
+
+  public static long getRemainingDaysAnniversary(LocalDate birthDate) {
+    LocalDate today = LocalDate.now();
+    // Anniversaire pour l'année en cours
+    LocalDate thisYearBirthday = birthDate.withYear(today.getYear());
+    LocalDate target;
     
+    if (!thisYearBirthday.isBefore(today)) {
+            
+        // Anniversaire à venir ou aujourd'hui dans l'année en cours
+        target = thisYearBirthday;
+        
+    } else {
+            // Anniversaire passé cette année, prendre l'année suivante
+        target = birthDate.withYear(today.getYear() + 1);
+    }
 
-
-}
+    return ChronoUnit.DAYS.between(today, target);
+    }
 }
